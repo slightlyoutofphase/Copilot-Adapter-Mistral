@@ -22,10 +22,10 @@ describe( `discovered context metadata`, () => {
             throw new Error( `Expected the discovered model` );
         }
         expect( model.maxContextWindowTokens ).toBe( 128000 );
-        expect( model.maxInputTokens ).toBe( 123904 );
-        expect( model.maxOutputTokens ).toBe( 127999 );
+        expect( model.maxInputTokens ).toBe( 95232 );
+        expect( model.maxOutputTokens ).toBe( 32768 );
         const information = getChatModelInfo( model );
-        expect( information.configurationSchema?.properties.contextSize.enum ).toEqual( [ 8192, 16384, 32768, 65536, 123904 ] );
+        expect( information.configurationSchema?.properties.contextSize.enum ).toEqual( [ 8192, 16384, 32768, 65536, 95232 ] );
         expect( models.some( candidate => {
             return candidate.id === `zai-glm-5-3`;
         } ) ).toBe( true );

@@ -48,6 +48,32 @@ describe( `current public model provisioning`, () => {
         } );
     } );
 
+    it( `deduplicates API alias cards that point to the same model`, async () => {
+        const models = await new ModelDiscoveryFixture( [
+            {
+                id: `mistral-5-nano-2612`, type: `base`, name: `mistral-5-nano`,
+                maxContextLength: 1000000, aliases: [ `mistral-5-nano`, `mistral-5-nano-latest` ],
+                capabilities: { completionChat: true, functionCalling: true },
+            },
+            {
+                id: `mistral-5-nano`, type: `base`, name: `mistral-5-nano`,
+                maxContextLength: 1000000, aliases: [ `mistral-5-nano-2612`, `mistral-5-nano-latest` ],
+                capabilities: { completionChat: true, functionCalling: true },
+            },
+            {
+                id: `mistral-5-nano-latest`, type: `base`, name: `mistral-5-nano`,
+                maxContextLength: 1000000, aliases: [ `mistral-5-nano-2612`, `mistral-5-nano` ],
+                capabilities: { completionChat: true, functionCalling: true },
+            },
+        ] ).Fetch();
+        const nanoModels = models.filter( model => {
+            return model.id.startsWith( `mistral-5-nano` );
+        } );
+        expect( nanoModels ).toHaveLength( 1 );
+        expect( nanoModels[ 0 ].id ).toBe( `mistral-5-nano` );
+        expect( nanoModels[ 0 ].aliases ).toEqual( expect.arrayContaining( [ `mistral-5-nano-2612`, `mistral-5-nano-latest` ] ) );
+    } );
+
     it( `does not publish transcription-only cards as chat models`, async () => {
         const models = await new ModelDiscoveryFixture( [ {
             id: `voxtral-small-transcribe-3-0`, type: `base`, maxContextLength: 32768,

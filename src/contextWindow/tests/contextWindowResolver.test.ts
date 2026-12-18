@@ -12,6 +12,22 @@ describe( `ContextWindowResolver`, () => {
         } );
     } );
 
+    it( `reserves 32768 output tokens by default for large context windows`, () => {
+        expect( resolver.ResolveLimits( 1000000 ) ).toEqual( {
+            maxContextWindowTokens: 1000000,
+            maxInputTokens: 967232,
+            maxOutputTokens: 32768,
+        } );
+    } );
+
+    it( `caps the default output reserve to half of smaller context windows`, () => {
+        expect( resolver.ResolveLimits( 32768 ) ).toEqual( {
+            maxContextWindowTokens: 32768,
+            maxInputTokens: 16384,
+            maxOutputTokens: 16384,
+        } );
+    } );
+
     it( `keeps a small context window usable without exceeding its capacity`, () => {
         expect( resolver.ResolveLimits( 1024, 4096 ) ).toEqual( {
             maxContextWindowTokens: 1024, maxInputTokens: 1, maxOutputTokens: 1023,

@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import {
     type LanguageModelChatRequestMessage,
     LanguageModelDataPart,
@@ -8,6 +9,25 @@ import {
 import type { MistralToolCall, ToolCallIdMap } from '../../types.js';
 import { getOrCreateMistralToolCallId } from '../toolCallIdMap.js';
 
+type ThinkingPartCtor = new ( value: string ) => { value: string | string[] };
+
+function extractThinkingText ( part: unknown ): string | undefined {
+    const thinkingCtor = ( vscode as unknown as { LanguageModelThinkingPart?: ThinkingPartCtor } ).LanguageModelThinkingPart;
+    if ( !thinkingCtor || !( part instanceof thinkingCtor ) ) {
+        return undefined;
+    }
+    const raw = ( part as { value?: unknown } ).value;
+    if ( typeof raw === `string` ) {
+        return raw;
+    }
+    if ( Array.isArray( raw ) ) {
+        return raw.filter( ( item ): item is string => {
+            return typeof item === `string`;
+        } ).join( `` );
+    }
+    return undefined;
+}
+
 export function ProcessMessageParts (
     message: LanguageModelChatRequestMessage,
     textParts: string[],
@@ -16,6 +36,7 @@ export function ProcessMessageParts (
     toolCallIdMap: ToolCallIdMap,
     toolCalls: MistralToolCall[],
     toolResults: { callId: string; content: string; }[],
+    thinkingParts: string[] = [],
 ): void {
     for ( const part of message.content ) {
         if ( part instanceof LanguageModelTextPart ) {
@@ -42,6 +63,11 @@ export function ProcessMessageParts (
                 callId: mistralId,
                 content: resultText.length > 0 ? resultText : JSON.stringify( part.content ),
             } );
+        } else {
+            const thinkingText = extractThinkingText( part );
+            if ( thinkingText ) {
+                thinkingParts.push( thinkingText );
+            }
         }
     }
 }

@@ -15,6 +15,8 @@ export interface MistralModel {
     supportsParallelToolCalls: boolean;
     supportsVision?: boolean;
     supportsReasoning?: boolean;
+    reasoningEffortLevels?: readonly string[];
+    defaultReasoningEffort?: string;
     supportsCompletionFim: boolean;
     completionChat: boolean;
     temperature?: number;
@@ -22,7 +24,13 @@ export interface MistralModel {
 }
 
 
-export type MistralContent = string | ({ type: `text`; text: string; } | { type: `image_url`; imageUrl: string; })[];
+export type MistralContent =
+    | string
+    | (
+        | { type: `text`; text: string; }
+        | { type: `image_url`; imageUrl: string; }
+        | { type: `thinking`; thinking: { type: `text`; text: string; }[]; }
+    )[];
 
 export interface MistralToolCall {
     id: string;
@@ -62,8 +70,8 @@ export interface RawModel {
     temperature?: number;
 }
 
-export const DEFAULT_COMPLETION_TOKENS = 4096;
-export const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
+export const DEFAULT_COMPLETION_TOKENS = 32768;
+export const DEFAULT_MAX_OUTPUT_TOKENS = 32768;
 
 export const MODEL_OUTPUT_LIMITS: Record<string, number> = {
     'zai-glm-5-3': 128000,

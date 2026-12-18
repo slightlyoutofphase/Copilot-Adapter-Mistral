@@ -1,22 +1,24 @@
 import type { ContextWindowLimits } from './contextWindowLimits.js';
 import type { ContextWindowBudget } from './contextWindowBudget.js';
-import { DEFAULT_COMPLETION_TOKENS } from '../types.js';
+import { DEFAULT_MAX_OUTPUT_TOKENS } from '../types.js';
 
 export class ContextWindowResolver {
     public ResolveLimits ( contextWindowTokens: unknown, outputLimitTokens?: unknown ): ContextWindowLimits {
         const maxContextWindowTokens = this.__RequirePositiveInteger( contextWindowTokens, `model context window` );
-        const outputLimit = outputLimitTokens === undefined
-            ? maxContextWindowTokens - 1
-            : this.__RequirePositiveInteger( outputLimitTokens, `model output limit` );
         if ( maxContextWindowTokens < 2 ) {
             throw new TypeError( `[Mistral] Model context window must leave room for input and output.` );
         }
-        const maxOutputTokens = Math.min( outputLimit, maxContextWindowTokens - 1 );
+        const maxOutputTokens = outputLimitTokens === undefined
+            ? ( maxContextWindowTokens > DEFAULT_MAX_OUTPUT_TOKENS
+                ? DEFAULT_MAX_OUTPUT_TOKENS
+                : Math.max( 1, Math.floor( maxContextWindowTokens / 2 ) ) )
+            : Math.min(
+                this.__RequirePositiveInteger( outputLimitTokens, `model output limit` ),
+                maxContextWindowTokens - 1,
+            );
         return {
             maxContextWindowTokens,
-            maxInputTokens: maxContextWindowTokens - ( outputLimitTokens === undefined
-                ? Math.min( DEFAULT_COMPLETION_TOKENS, maxOutputTokens )
-                : maxOutputTokens ),
+            maxInputTokens: maxContextWindowTokens - maxOutputTokens,
             maxOutputTokens,
         };
     }

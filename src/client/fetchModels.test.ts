@@ -58,9 +58,9 @@ describe( `fetchModels`, () => {
         }
         expect( model.name ).toBe( `Mistral Large` );
         expect( model.detail ).toBe( `Flagship model` );
-        expect( model.maxInputTokens ).toBe( 123904 );
+        expect( model.maxInputTokens ).toBe( 95232 );
         expect( model.maxContextWindowTokens ).toBe( 128000 );
-        expect( model.maxOutputTokens ).toBe( 127999 );
+        expect( model.maxOutputTokens ).toBe( 32768 );
         expect( model.toolCalling ).toBe( true );
         expect( model.supportsParallelToolCalls ).toBe( true );
         expect( model.supportsVision ).toBe( true );
@@ -80,7 +80,7 @@ describe( `fetchModels`, () => {
         const models = await fetchModels( CreateMockClient( [ small ] ), log );
         expect( models.find( model => {
             return model.id === small.id;
-        } )?.maxOutputTokens ).toBe( 127999 );
+        } )?.maxOutputTokens ).toBe( 32768 );
     } );
 
     it( `returns empty array on API error`, async () => {

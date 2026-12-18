@@ -6,6 +6,7 @@ import { ContextWindowResolver } from '../contextWindow/contextWindowResolver.js
 import { CompletionBudgetResolver } from '../completionBudget/completionBudgetResolver.js';
 import type { CompletionBudget } from '../completionBudget/completionBudget.js';
 import { computePromptCacheKey } from '../promptCacheKey.js';
+import { ResolveReasoningEffortForRequest } from '../reasoning/reasoningEffortProfile.js';
 import {
     createContentDeltaState,
     createToolCallState,
@@ -82,13 +83,14 @@ export class ChatResponseSession {
             : ``;
         let budgetDescription = this.__DescribeBudget( budget, model.outputLimitSource ) + contextDescription + reservationDescription;
         log.debug( `[Mistral] Completion budget: ${ budgetDescription }` );
-        // reasoning_effort is sent only to models known to support reasoning
-        // (vibe's takes_reasoning_input gate), with off mapped to "none".
-        const REASONING_EFFORT_WIRE: Record<string, string> = { off: `none`, low: `low`, medium: `medium`, high: `high`, xhigh: `xhigh`, max: `max` };
+        // Validate reasoning_effort against the model's supported effort ladder
+        // so unsupported values (e.g. "none" on Mistral Large 4 / 5 or GLM 5.3)
+        // are never forwarded to the API.
         const requestedReasoning = getStringOption( modelOptions, `reasoningEffort` ) ?? getStringOption( modelOptions, `thinking` );
-        const reasoningEffort = model.supportsReasoning && requestedReasoning
-            ? REASONING_EFFORT_WIRE[ requestedReasoning.toLowerCase() ] ?? requestedReasoning.toLowerCase()
-            : undefined;
+        const reasoningEffort = ResolveReasoningEffortForRequest( requestedReasoning, model );
+        if ( requestedReasoning && !reasoningEffort && model.supportsReasoning ) {
+            log.debug( `[Mistral] Ignoring unsupported reasoningEffort="${ requestedReasoning }" for model=${ model.id }` );
+        }
         const request = {
             model: model.id,
             messages: mistralMessages,

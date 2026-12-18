@@ -36,6 +36,7 @@ import { IsInteractiveInitiator } from './providerSupport/isInteractiveInitiator
 import { PickDefaultModelId } from './providerSupport/pickDefaultModelId.js';
 import { ResolveCatalogModel } from './modelSelection/resolveCatalogModel.js';
 import { ProviderTokenCounter } from './providerSupport/providerTokenCounter.js';
+import { ResolveReasoningEffortProfile } from './reasoning/reasoningEffortProfile.js';
 
 export class MistralChatModelProvider implements LanguageModelChatProvider<MistralChatModelInformation> {
     private client: Mistral | null = null;
@@ -309,6 +310,7 @@ export class MistralChatModelProvider implements LanguageModelChatProvider<Mistr
             if ( token.isCancellationRequested || this.client !== client ) {
                 return;
             }
+            const fallbackReasoning = ResolveReasoningEffortProfile( model.id );
             const foundModel: MistralModel = ResolveCatalogModel( models, model.id ) ?? {
                 id: model.id, name: model.name,
                 maxInputTokens: model.maxInputTokens,
@@ -318,6 +320,9 @@ export class MistralChatModelProvider implements LanguageModelChatProvider<Mistr
                 defaultCompletionTokens: model.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
                 toolCalling: Boolean( model.capabilities?.toolCalling ),
                 supportsParallelToolCalls: false, supportsVision: model.capabilities?.imageInput ?? false,
+                supportsReasoning: Boolean( fallbackReasoning ),
+                reasoningEffortLevels: fallbackReasoning?.levels,
+                defaultReasoningEffort: fallbackReasoning?.defaultLevel,
                 supportsCompletionFim: false, completionChat: true,
             };
             const initiator = ( options as unknown as { requestInitiator?: string } ).requestInitiator;

@@ -1,5 +1,5 @@
 import type { LanguageModelChatRequestMessage } from 'vscode';
-import type { MistralMessage, MistralToolCall, ToolCallIdMap } from '../../types.js';
+import type { MistralContent, MistralMessage, MistralToolCall, ToolCallIdMap } from '../../types.js';
 import { toMistralRole } from '../toMistralRole.js';
 import { ProcessMessageParts } from './processMessageParts.js';
 
@@ -12,16 +12,26 @@ export function BuildMistralMessage (
     const role = toMistralRole( message.role );
     const textParts: string[] = [];
     const imageParts: { mimeType: string; data: Uint8Array; }[] = [];
+    const thinkingParts: string[] = [];
     const toolCalls: MistralToolCall[] = [];
     const toolResults: { callId: string; content: string; }[] = [];
 
-    ProcessMessageParts( message, textParts, imageParts, toolNameByCallId, toolCallIdMap, toolCalls, toolResults );
+    ProcessMessageParts( message, textParts, imageParts, toolNameByCallId, toolCallIdMap, toolCalls, toolResults, thinkingParts );
 
     const content = textParts.join( `` );
+    const thinking = thinkingParts.join( `` );
 
-    let messageContent: MistralMessage[ `content` ] | undefined;
-    if ( imageParts.length > 0 ) {
-        const chunks: ({ type: `text`; text: string; } | { type: `image_url`; imageUrl: string; })[] = [];
+    let messageContent: MistralContent | undefined;
+    if ( role === `assistant` && thinking.length > 0 ) {
+        const chunks: Exclude<MistralContent, string> = [
+            { type: `thinking`, thinking: [ { type: `text`, text: thinking } ] },
+        ];
+        if ( content.length > 0 ) {
+            chunks.push( { type: `text`, text: content } );
+        }
+        messageContent = chunks;
+    } else if ( imageParts.length > 0 ) {
+        const chunks: Exclude<MistralContent, string> = [];
         if ( content.length > 0 ) {
             chunks.push( { type: `text`, text: content } );
         }

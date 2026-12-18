@@ -1,13 +1,16 @@
 import type { MistralModel } from '../../types.js';
 import type { ModelConfigurationSchema } from './modelConfigurationSchema.js';
 import { ContextWindowSchemaBuilder } from '../../contextWindow/contextWindowSchemaBuilder.js';
+import { BuildReasoningEffortSchema } from '../../reasoning/reasoningEffortProfile.js';
 
 export function BuildConfigurationSchema ( model: MistralModel ): ModelConfigurationSchema {
     const contextSize = new ContextWindowSchemaBuilder().Build( model.maxInputTokens );
+    const reasoningEffort = BuildReasoningEffortSchema( model );
     return {
         type: `object`,
         properties: {
             ...( contextSize ? { contextSize } : {} ),
+            ...( reasoningEffort ? { reasoningEffort } : {} ),
             temperature: {
                 type: `number`,
                 default: model.temperature ?? 0.2,
