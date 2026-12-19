@@ -11,8 +11,10 @@ describe( `ResolveReasoningEffortProfile`, () => {
         `mistral-large-4`,
         `mistral-large-4-0`,
         `mistral-5-nano`,
+        `mistral-5-0-nano`,
         `mistral-5-nano-2612`,
         `mistral-5-flash`,
+        `mistral-5-0-flash`,
         `mistral-5-flash-latest`,
     ] )( `maps %s to low/medium/high`, ( modelId ) => {
         expect( ResolveReasoningEffortProfile( modelId ) ).toEqual( {
@@ -53,10 +55,10 @@ describe( `BuildReasoningEffortSchema`, () => {
         const model: MistralModel = {
             id: `mistral-5-flash`,
             name: `mistral-5-flash`,
-            maxInputTokens: 967232,
+            maxInputTokens: 744000,
             maxContextWindowTokens: 1000000,
-            maxOutputTokens: 32768,
-            defaultCompletionTokens: 32768,
+            maxOutputTokens: 256000,
+            defaultCompletionTokens: 256000,
             toolCalling: true,
             supportsParallelToolCalls: true,
             supportsReasoning: true,

@@ -62,7 +62,9 @@ function resolveProfileForIdentifier ( rawIdentifier: string ): ReasoningEffortP
     if (
         matchesPrefix( id, `mistral-large-4` ) ||
         matchesPrefix( id, `mistral-5-nano` ) ||
-        matchesPrefix( id, `mistral-5-flash` )
+        matchesPrefix( id, `mistral-5-0-nano` ) ||
+        matchesPrefix( id, `mistral-5-flash` ) ||
+        matchesPrefix( id, `mistral-5-0-flash` )
     ) {
         return LARGE_4_AND_MISTRAL_5_PROFILE;
     }

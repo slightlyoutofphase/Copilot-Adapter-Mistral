@@ -74,6 +74,10 @@ export const DEFAULT_COMPLETION_TOKENS = 32768;
 export const DEFAULT_MAX_OUTPUT_TOKENS = 32768;
 
 export const MODEL_OUTPUT_LIMITS: Record<string, number> = {
+    'mistral-5-nano': 256000,
+    'mistral-5-0-nano': 256000,
+    'mistral-5-flash': 256000,
+    'mistral-5-0-flash': 256000,
     'zai-glm-5-3': 128000,
     'zai-glm-5-3-flash': 128000,
 };

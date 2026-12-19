@@ -52,12 +52,12 @@ describe( `current public model provisioning`, () => {
         const models = await new ModelDiscoveryFixture( [
             {
                 id: `mistral-5-nano-2612`, type: `base`, name: `mistral-5-nano`,
-                maxContextLength: 1000000, aliases: [ `mistral-5-nano`, `mistral-5-nano-latest` ],
+                maxContextLength: 1000000, aliases: [ `mistral-5-nano`, `mistral-5-0-nano`, `mistral-5-nano-latest` ],
                 capabilities: { completionChat: true, functionCalling: true },
             },
             {
                 id: `mistral-5-nano`, type: `base`, name: `mistral-5-nano`,
-                maxContextLength: 1000000, aliases: [ `mistral-5-nano-2612`, `mistral-5-nano-latest` ],
+                maxContextLength: 1000000, aliases: [ `mistral-5-nano-2612`, `mistral-5-0-nano`, `mistral-5-nano-latest` ],
                 capabilities: { completionChat: true, functionCalling: true },
             },
             {
@@ -71,7 +71,10 @@ describe( `current public model provisioning`, () => {
         } );
         expect( nanoModels ).toHaveLength( 1 );
         expect( nanoModels[ 0 ].id ).toBe( `mistral-5-nano` );
-        expect( nanoModels[ 0 ].aliases ).toEqual( expect.arrayContaining( [ `mistral-5-nano-2612`, `mistral-5-nano-latest` ] ) );
+        expect( nanoModels[ 0 ].maxOutputTokens ).toBe( 256000 );
+        expect( nanoModels[ 0 ].maxInputTokens ).toBe( 744000 );
+        expect( nanoModels[ 0 ].outputLimitSource ).toBe( `documented model limit` );
+        expect( nanoModels[ 0 ].aliases ).toEqual( expect.arrayContaining( [ `mistral-5-nano-2612`, `mistral-5-0-nano`, `mistral-5-nano-latest` ] ) );
     } );
 
     it( `does not publish transcription-only cards as chat models`, async () => {
