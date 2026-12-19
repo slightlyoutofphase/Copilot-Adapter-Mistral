@@ -36,7 +36,8 @@
   "main": "./dist/extension.js",
   "scripts": {
     "build": "tsdown",
-    "build:prod": "NODE_ENV=production tsdown",
+    "build:prod": "tsdown --minify --no-sourcemap",
+	"package": "npx vsce package",
     "check": "tsc --noEmit",
     "lint": "oxlint src",
     "lint:fix": "oxlint src --fix",
